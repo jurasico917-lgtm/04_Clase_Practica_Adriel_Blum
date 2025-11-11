@@ -1,0 +1,85 @@
+-- Tarea Practica 04
+
+-- Crear base de datos
+CREATE DATABASE IF NOT EXISTS sistema_calificaciones
+CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+
+USE sistema_calificaciones;
+
+
+
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    email VARCHAR(120) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    rol ENUM('docente', 'estudiante') NOT NULL,
+    creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en DATETIME NULL,
+    eliminado_en DATETIME NULL
+);
+
+-- Datos iniciales (usuario docente y estudiantes de prueba)
+INSERT INTO usuarios (nombre, email, password, rol) VALUES
+('Docente Principal', 'docente@demo.com', MD5('12345'), 'docente'),
+('Estudiante Demo', 'estudiante@demo.com', MD5('12345'), 'estudiante'),
+('Estudiante 2', 'est2@demo.com', MD5('12345'), 'estudiante'),
+('Estudiante 3', 'est3@demo.com', MD5('12345'), 'estudiante');
+
+
+
+CREATE TABLE asignaturas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    descripcion TEXT NULL,
+    creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en DATETIME NULL,
+    eliminado_en DATETIME NULL
+);
+
+-- Datos de ejemplo
+INSERT INTO asignaturas (nombre, descripcion) VALUES
+('Matemáticas', 'Curso de álgebra y geometría básica'),
+('Lengua', 'Gramática y ortografía del idioma español'),
+('Ciencias Naturales', 'Física, química y biología básica');
+
+
+
+CREATE TABLE lugares (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en DATETIME NULL,
+    eliminado_en DATETIME NULL
+);
+
+-- Datos de ejemplo
+INSERT INTO lugares (nombre) VALUES
+('Colegio Nacional Quito'),
+('Colegio La Paz'),
+('Instituto Técnico Central');
+
+
+CREATE TABLE notas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_estudiante INT NOT NULL,
+    id_asignatura INT NOT NULL,
+    id_lugar INT NOT NULL,
+    nota_teoria DECIMAL(5,2) DEFAULT 0,
+    nota_practica DECIMAL(5,2) DEFAULT 0,
+    creado_en DATETIME DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en DATETIME NULL,
+    eliminado_en DATETIME NULL,
+
+    CONSTRAINT fk_notas_estudiante FOREIGN KEY (id_estudiante)
+        REFERENCES usuarios(id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_notas_asignatura FOREIGN KEY (id_asignatura)
+        REFERENCES asignaturas(id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_notas_lugar FOREIGN KEY (id_lugar)
+        REFERENCES lugares(id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+
